@@ -1,0 +1,3 @@
+import {db} from 'hatchable';
+export const access = 'user';
+export const methods=['GET','POST'];export default async function(req,res){const uid=req.user.id;if(req.method==='GET'){const r=await db.query('SELECT * FROM notifications WHERE user_id=$1 ORDER BY created_at DESC LIMIT 100',[uid]);return res.json({notifications:r.rows,unread:r.rows.filter(x=>!x.is_read).length});}const id=Number((req.body||{}).id);if(id){await db.query('UPDATE notifications SET is_read=true WHERE id=$1 AND user_id=$2',[id,uid]);}else{await db.query('UPDATE notifications SET is_read=true WHERE user_id=$1',[uid]);}return res.json({ok:true});}
