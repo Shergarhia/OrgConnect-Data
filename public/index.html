@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OrgConnect — Connect. Collaborate. Grow.</title>
+<meta name="description" content="An academia-first professional network for students, faculty, researchers, institutions and industry.">
+<link rel="stylesheet" href="/theme.css">
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body>
+<header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200">
+ <div class="max-w-[1440px] mx-auto px-4 md:px-7 h-[72px] flex items-center gap-5">
+  <a href="/" class="flex items-center gap-2 no-underline">
+   <div class="w-10 h-10 rounded-xl flex items-center justify-center text-white font-black text-xl" style="background:linear-gradient(135deg,#1746a2,#27a6c7)">O</div>
+   <div><div class="font-extrabold tracking-tight text-xl" style="font-family:Manrope;color:#17243a">Org<span class="brand">Connect</span></div><div class="text-[10px] text-slate-500 -mt-1 tracking-widest uppercase">Academic • Professional • Global</div></div>
+  </a>
+  <div class="hidden md:flex flex-1 max-w-xl relative"><span class="absolute left-3 top-2.5 text-slate-400">⌕</span><input id="globalSearch" class="field pl-9 bg-slate-50" placeholder="Search people, research, institutions and opportunities"></div>
+  <div class="ml-auto flex items-center gap-3"><span id="userLabel" class="hidden md:block text-sm text-slate-600"></span><button id="signOutBtn" class="btn btn-outline text-sm hidden">Sign out</button><a id="signInBtn" href="/login" class="btn btn-primary text-sm">Sign in / Join</a></div>
+ </div>
+</header>
+<main id="landing" class="max-w-7xl mx-auto px-5 py-12 md:py-20">
+ <section class="grid lg:grid-cols-[1.08fr_.92fr] gap-12 items-center">
+  <div>
+   <div class="pill mb-5">A network built for academia</div>
+   <h1 class="text-4xl md:text-6xl font-extrabold leading-[1.08] tracking-tight mb-6">Your work deserves a <span class="brand">professional</span> identity.</h1>
+   <p class="text-lg text-slate-600 leading-8 max-w-2xl mb-8">Connect students, educators, researchers and industry. Showcase academic achievements, discover collaborators and turn knowledge into opportunity.</p>
+   <div class="flex flex-wrap gap-3"><a href="/login" class="btn btn-primary px-6 py-3">Join OrgConnect →</a><a href="#features" class="btn btn-outline px-6 py-3">Explore the platform</a></div>
+   <div class="mt-10 flex flex-wrap gap-7 text-sm text-slate-500"><span>✦ Academic portfolios</span><span>✦ Research discovery</span><span>✦ Professional networking</span></div>
+  </div>
+  <div class="relative">
+   <div class="absolute -inset-5 rounded-[32px] opacity-50 blur-2xl" style="background:linear-gradient(135deg,#dbeafe,#c9f1f3)"></div>
+   <div class="relative card p-5 md:p-7">
+    <div class="flex items-center justify-between mb-6"><div><div class="eyebrow">Academic identity</div><h2 class="text-xl font-extrabold mt-1">A profile that tells your story</h2></div><span class="pill">Portfolio</span></div>
+    <div class="flex items-center gap-4 border-b border-slate-100 pb-5"><div class="avatar w-16 h-16 text-xl">AS</div><div><div class="font-bold text-lg">Dr. Aditi Sharma</div><div class="text-sm text-slate-500">Associate Professor · Computer Science</div><div class="text-xs text-slate-400 mt-1">Northstar Institute of Technology</div></div></div>
+    <div class="grid grid-cols-3 gap-3 py-5"><div class="bg-slate-50 rounded-xl p-3"><div class="text-2xl font-extrabold brand">18</div><div class="text-xs text-slate-500">Publications</div></div><div class="bg-slate-50 rounded-xl p-3"><div class="text-2xl font-extrabold brand">3</div><div class="text-xs text-slate-500">Patents</div></div><div class="bg-slate-50 rounded-xl p-3"><div class="text-2xl font-extrabold brand">12</div><div class="text-xs text-slate-500">Projects</div></div></div>
+    <div class="flex flex-wrap gap-2"><span class="pill">Scopus</span><span class="pill">Artificial Intelligence</span><span class="pill">Research Mentor</span></div>
+    <div class="mt-5 p-4 rounded-xl" style="background:#f1f7ff"><div class="text-sm font-bold">One profile. Multiple dimensions.</div><div class="text-xs text-slate-500 mt-1">Research · Teaching · Innovation · Leadership · Industry collaboration</div></div>
+   </div>
+  </div>
+ </section>
+ <section id="features" class="py-20"><div class="text-center max-w-2xl mx-auto mb-10"><div class="eyebrow">One connected ecosystem</div><h2 class="text-3xl md:text-4xl font-extrabold mt-2">Built around the way knowledge grows</h2><p class="text-slate-500 mt-3">Move beyond a conventional résumé and make your academic and professional contributions discoverable.</p></div>
+ <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
+  <article class="card p-6"><div class="text-2xl mb-4">🎓</div><h3 class="font-extrabold mb-2">Student profiles</h3><p class="text-sm text-slate-500 leading-6">Present education, skills, projects, internships, hackathons and certifications.</p></article>
+  <article class="card p-6"><div class="text-2xl mb-4">📚</div><h3 class="font-extrabold mb-2">Academic portfolios</h3><p class="text-sm text-slate-500 leading-6">Showcase papers, indexing, patents, books, grants, FDPs, awards and leadership.</p></article>
+  <article class="card p-6"><div class="text-2xl mb-4">🤝</div><h3 class="font-extrabold mb-2">Research network</h3><p class="text-sm text-slate-500 leading-6">Find mentors, collaborators and professionals by expertise and institution.</p></article>
+  <article class="card p-6"><div class="text-2xl mb-4">🚀</div><h3 class="font-extrabold mb-2">Career opportunities</h3><p class="text-sm text-slate-500 leading-6">Discover internships, faculty roles, PhD openings and research projects.</p></article>
+ </div></section>
+ <section class="rounded-3xl p-8 md:p-12 text-white flex flex-col md:flex-row items-center justify-between gap-6" style="background:linear-gradient(120deg,#12377d,#1760b6 65%,#138a9e)"><div><div class="text-blue-100 text-xs font-bold uppercase tracking-widest">Start building your network</div><h2 class="text-3xl font-extrabold mt-2">Connect. Collaborate. Research. Grow.</h2><p class="text-blue-100 mt-2">Your next opportunity could start with a connection.</p></div><a href="/login" class="btn bg-white text-blue-800 px-6 py-3 whitespace-nowrap">Create your profile →</a></section>
+</main>
+<div id="appShell" class="hidden max-w-[1440px] mx-auto px-3 md:px-6 py-6">
+ <div class="grid grid-cols-1 lg:grid-cols-[245px_minmax(0,1fr)_300px] gap-5">
+  <aside class="space-y-4">
+   <section class="card p-5"><div class="flex items-center gap-3"><div id="sideAvatar" class="avatar w-12 h-12">OC</div><div class="min-w-0"><div id="sideName" class="font-bold truncate">Your profile</div><div id="sideHeadline" class="text-xs text-slate-500 truncate">Complete your profile</div></div></div><div class="mt-4 h-1.5 bg-slate-100 rounded-full overflow-hidden"><div id="profileProgress" class="h-full rounded-full" style="width:12%;background:#2463d3"></div></div><div id="progressText" class="text-xs text-slate-500 mt-2">Profile completeness</div><button class="btn btn-light w-full mt-4 text-sm" data-view="profile">View my profile</button></section>
+   <nav class="card p-3 space-y-1">
+    <a href="#" class="nav-link active" data-view="feed">▤ <span>Home Feed</span></a>
+    <a href="#" class="nav-link" data-view="network">♧ <span>My Network</span></a>
+    <a href="#" class="nav-link" data-view="profile">◉ <span>My Profile</span></a>
+    <a href="#" class="nav-link" data-view="research">⌕ <span>Research Hub</span></a>
+    <a href="#" class="nav-link" data-view="opportunities">↗ <span>Jobs & Opportunities</span></a>
+   </nav>
+   <section class="card p-4"><div class="eyebrow mb-2">Your OrgConnect</div><p class="text-xs text-slate-500 leading-5">Build an evidence-backed professional identity. Achievement verification is separate from profile identity verification.</p><div class="text-xs text-slate-400 mt-3">OrgConnect · Early Access</div></section>
+  </aside>
+  <section class="min-w-0">
+   <div id="view-feed" class="view space-y-4">
+    <div class="flex items-center justify-between"><div><div class="eyebrow">Your community</div><h1 class="text-2xl font-extrabold">Home Feed</h1></div><span class="pill">For you</span></div>
+    <form id="postForm" class="card p-4"><div class="flex gap-3"><div id="postAvatar" class="avatar w-11 h-11">OC</div><textarea id="postBody" class="field min-h-[82px] resize-y" placeholder="Share a research insight, achievement, project or opportunity..." required></textarea></div><div class="flex flex-wrap items-center justify-between mt-3 gap-3"><select id="postCategory" class="field max-w-[210px] text-sm"><option>General Updates</option><option>Academic Achievements</option><option>Research Publications</option><option>Patents</option><option>Projects</option><option>Internships</option><option>Job Opportunities</option><option>Conferences</option><option>FDPs and Workshops</option><option>Events</option><option>Technical Discussions</option><option>Industry Collaborations</option></select><button class="btn btn-primary">Post update</button></div></form>
+    <div id="feedList" class="space-y-4"><div class="card p-6 text-sm text-slate-500">Loading your feed…</div></div>
+   </div>
+   <div id="view-profile" class="view hidden space-y-4">
+    <div class="flex items-center justify-between"><div><div class="eyebrow">Professional identity</div><h1 class="text-2xl font-extrabold">My Profile</h1></div><button id="editProfileBtn" class="btn btn-primary">Edit profile</button></div>
+    <div id="profileCard" class="card p-6">Loading profile…</div>
+    <div class="card p-5"><div class="flex flex-wrap items-center justify-between gap-3"><div><h2 class="text-lg font-extrabold">Academic & Professional Portfolio</h2><p class="text-sm text-slate-500">Add achievements and supporting evidence to your profile.</p></div><button id="addPortfolioBtn" class="btn btn-primary">+ Add achievement</button></div><div id="portfolioStats" class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-5"></div><div id="portfolioList" class="mt-5 space-y-3"></div></div>
+   </div>
+   <div id="view-research" class="view hidden space-y-4">
+    <div><div class="eyebrow">Explore academic work</div><h1 class="text-2xl font-extrabold">Research Hub</h1><p class="text-sm text-slate-500 mt-1">Discover publications, patents, projects and research expertise shared by the community.</p></div>
+    <div class="card p-4"><input id="researchSearch" class="field" placeholder="Search titles, authors, research domains or keywords"></div><div id="researchList" class="space-y-3"></div>
+   </div>
+   <div id="view-network" class="view hidden space-y-4">
+    <div><div class="eyebrow">Grow together</div><h1 class="text-2xl font-extrabold">My Network</h1><p class="text-sm text-slate-500 mt-1">Discover people across academia and industry.</p></div>
+    <div class="card p-4"><input id="peopleSearch" class="field" placeholder="Search professionals by name, institution, skill or role"></div><div id="peopleList" class="grid md:grid-cols-2 gap-3"></div>
+   </div>
+   <div id="view-opportunities" class="view hidden space-y-4">
+    <div><div class="eyebrow">Take the next step</div><h1 class="text-2xl font-extrabold">Jobs & Opportunities</h1><p class="text-sm text-slate-500 mt-1">Faculty recruitment, internships, PhD positions and research collaborations.</p></div>
+    <button id="addOpportunityBtn" class="btn btn-primary">+ Post an opportunity</button><div id="opportunitiesList" class="space-y-3"></div>
+   </div>
+  </section>
+  <aside class="space-y-4">
+   <section class="card p-5"><div class="flex justify-between items-center"><h3 class="font-extrabold">Academic snapshot</h3><span class="text-xs text-slate-400">Your data</span></div><div id="snapshot" class="grid grid-cols-2 gap-3 mt-4"></div></section>
+   <section class="card p-5"><h3 class="font-extrabold">Research areas to explore</h3><div class="flex flex-wrap gap-2 mt-3"><span class="pill">Artificial Intelligence</span><span class="pill">Cybersecurity</span><span class="pill">Data Science</span><span class="pill">IoT</span><span class="pill">Blockchain</span><span class="pill">Robotics</span></div></section>
+   <section class="card p-5"><h3 class="font-extrabold">Community note</h3><p class="text-sm text-slate-500 leading-6 mt-2">OrgConnect distinguishes self-declared achievements from independently verified records. Always provide DOI, patent identifiers or supporting links where available.</p></section>
+  </aside>
+ </div>
+</div>
+<div id="modal" class="hidden fixed inset-0 z-50 bg-slate-950/50 p-4 overflow-y-auto"><div class="max-w-2xl mx-auto my-10 card p-6"><div class="flex justify-between items-center mb-5"><h2 id="modalTitle" class="text-xl font-extrabold">Edit profile</h2><button id="modalClose" class="text-2xl text-slate-400">×</button></div><div id="modalBody"></div></div></div>
+<div id="toast" class="fixed bottom-5 right-5 z-[60] hidden text-white rounded-xl px-4 py-3 shadow-xl" style="background:#173f86"></div>
+<script src="/app.js" defer></script>
+</body></html>
