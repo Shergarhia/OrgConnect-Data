@@ -5,7 +5,7 @@ export default async function(req,res) {
   if(req.method==='GET') {
     const r=await db.query(`SELECT o.id,o.user_id,o.title,o.organization,o.category,o.description,o.location,o.deadline,o.application_url,o.created_at,
       COALESCE(p.full_name,'OrgConnect Member') AS author_name,COALESCE(p.institution,'') AS institution
-      FROM opportunities o LEFT JOIN profiles p ON p.user_id=o.user_id ORDER BY o.created_at DESC LIMIT 80`);
+      FROM opportunities o LEFT JOIN profiles p ON p.user_id=o.user_id AND p.profile_visibility='public' ORDER BY o.created_at DESC LIMIT 80`);
     return res.json({opportunities:r.rows});
   }
   const b=req.body||{},title=String(b.title||'').trim(),org=String(b.organization||'').trim();

@@ -12,7 +12,7 @@ export default async function(req,res) {
       (SELECT count(*)::int FROM post_likes l WHERE l.post_id=p.id) AS likes_count,
       EXISTS(SELECT 1 FROM post_likes l WHERE l.post_id=p.id AND l.user_id=$1) AS liked,
       (SELECT count(*)::int FROM comments c WHERE c.post_id=p.id) AS comments_count
-      FROM posts p LEFT JOIN profiles pr ON pr.user_id=p.user_id
+      FROM posts p LEFT JOIN profiles pr ON pr.user_id=p.user_id AND (pr.profile_visibility='public' OR pr.user_id=$1)
       ORDER BY p.created_at DESC,p.id DESC LIMIT 40`,[uid]);
     return res.json({posts:r.rows});
   }
