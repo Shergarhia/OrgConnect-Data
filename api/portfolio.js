@@ -1,27 +1,47 @@
 import { db } from 'hatchable';
 export const access = 'user';
 export const methods = ['GET','POST','DELETE'];
+const allowed=['publication','journal_paper','conference_paper','patent','book','book_chapter','project','certification','fdp','workshop','award','consultancy','responsibility','conference','membership','internship','achievement'];
+function cleanDetails(value){const out={};if(!value||typeof value!=='object'||Array.isArray(value))return out;for(const [k,v] of Object.entries(value).slice(0,40)){const key=String(k).trim().slice(0,60);if(key)out[key]=String(v??'').trim().slice(0,2000)}return out}
+function cleanRow(row){const type=String(row.item_type||row.category||'').trim().toLowerCase().replace(/[ /-]+/g,'_');const title=String(row.title||'').trim();return {type,title,details:cleanDetails(row.details||row)}}
+function validateAchievement(x){
+ const d=x.details||{},required={journal_paper:['publisher','author_position','total_authors','month','year','indexing'],conference_paper:['publisher','author_position','total_authors','month','year','indexing'],patent:['patent_type','patent_status','author_position','total_authors','month','year'],book:['publisher','author_position','total_authors','month','year'],book_chapter:['publisher','author_position','total_authors','month','year']};
+ const missing=(required[x.type]||[]).filter(k=>!String(d[k]??'').trim());
+ if(missing.length)return 'Missing required fields: '+missing.join(', ')+'.';
+ if(required[x.type]){const pos=Number(d.author_position),total=Number(d.total_authors);if(!Number.isInteger(pos)||!Number.isInteger(total)||pos<1||total<1||pos>total)return 'Author position must be between 1 and total authors.'}
+ if(['journal_paper','conference_paper','patent','book','book_chapter'].includes(x.type)){const year=Number(d.year);if(!Number.isInteger(year)||year<1900||year>2100)return 'Enter a valid publication year.'}
+ return null;
+}
 export default async function(req,res) {
-  const uid=req.user.id;
-  if(req.method==='GET') {
-    const r=await db.query('SELECT id,item_type,title,details,verification_status,visibility,created_at FROM academic_items WHERE user_id=$1 ORDER BY created_at DESC',[uid]);
-    return res.json({items:r.rows});
-  }
-  if(req.method==='DELETE') {
-    const id=Number((req.body||{}).id);
-    if(!Number.isInteger(id)||id<1)return res.status(400).json({error:'Invalid record.'});
-    const r=await db.query('DELETE FROM academic_items WHERE id=$1 AND user_id=$2 RETURNING id',[id,uid]);
-    return r.rowCount ? res.json({ok:true}) : res.status(404).json({error:'Record not found.'});
-  }
-  const b=req.body||{}, type=String(b.item_type||'').trim().toLowerCase(), title=String(b.title||'').trim();
-  const allowed=['publication','patent','book','project','certification','fdp','workshop','award','consultancy','responsibility','conference','membership','internship','achievement'];
-  if(!allowed.includes(type))return res.status(400).json({error:'Choose a valid portfolio category.'});
-  if(!title)return res.status(400).json({error:'Title is required.'});
-  if(title.length>240)return res.status(400).json({error:'Title is too long.'});
-  const details=(b.details&&typeof b.details==='object'&&!Array.isArray(b.details))?b.details:{};
-  const safe={};
-  for(const [k,v] of Object.entries(details).slice(0,30)) safe[String(k).slice(0,60)]=String(v??'').slice(0,2000);
+ const uid=req.user.id;
+ if(req.method==='GET') {
+  const r=await db.query('SELECT id,item_type,title,details,verification_status,visibility,created_at FROM academic_items WHERE user_id=$1 ORDER BY created_at DESC',[uid]);
+  return res.json({items:r.rows});
+ }
+ if(req.method==='DELETE') {
+  const id=Number((req.body||{}).id);
+  if(!Number.isInteger(id)||id<1)return res.status(400).json({error:'Invalid record.'});
+  const r=await db.query('DELETE FROM academic_items WHERE id=$1 AND user_id=$2 RETURNING id',[id,uid]);
+  return r.rowCount ? res.json({ok:true}) : res.status(404).json({error:'Record not found.'});
+ }
+ const b=req.body||{};
+ if(b.action==='bulk_import'){
+  if(!Array.isArray(b.items)||!b.items.length)return res.status(400).json({error:'No CSV rows were supplied.'});
+  if(b.items.length>500)return res.status(400).json({error:'Import is limited to 500 rows per CSV. Split larger files into batches.'});
+  const rows=b.items.map(cleanRow),errors=[];
+  rows.forEach((x,i)=>{if(!allowed.includes(x.type))errors.push({row:i+2,error:'Unknown achievement category.'});else if(!x.title)errors.push({row:i+2,error:'Title is required.'});else{const issue=validateAchievement(x);if(issue)errors.push({row:i+2,error:issue})}});
+  if(errors.length)return res.status(400).json({error:'CSV validation failed. No records were imported.',row_errors:errors.slice(0,100)});
   const visibility=['public','connections','private'].includes(b.visibility)?b.visibility:'public';
-  const r=await db.query('INSERT INTO academic_items (user_id,item_type,title,details,verification_status,visibility) VALUES ($1,$2,$3,$4::jsonb,$5,$6) RETURNING id,item_type,title,details,verification_status,visibility,created_at',[uid,type,title,JSON.stringify(safe),'self_declared',visibility]);
-  return res.status(201).json({item:r.rows[0]});
+  let imported=0;
+  for(const x of rows){await db.query('INSERT INTO academic_items (user_id,item_type,title,details,verification_status,visibility) VALUES ($1,$2,$3,$4::jsonb,$5,$6)',[uid,x.type,x.title,JSON.stringify(x.details),'self_declared',visibility]);imported++}
+  return res.status(201).json({ok:true,imported});
+ }
+ const x=cleanRow(b);
+ if(!allowed.includes(x.type))return res.status(400).json({error:'Choose a valid portfolio category.'});
+ if(!x.title)return res.status(400).json({error:'Title is required.'});
+ if(x.title.length>240)return res.status(400).json({error:'Title is too long.'});
+ const issue=validateAchievement(x);if(issue)return res.status(400).json({error:issue});
+ const visibility=['public','connections','private'].includes(b.visibility)?b.visibility:'public';
+ const r=await db.query('INSERT INTO academic_items (user_id,item_type,title,details,verification_status,visibility) VALUES ($1,$2,$3,$4::jsonb,$5,$6) RETURNING id,item_type,title,details,verification_status,visibility,created_at',[uid,x.type,x.title,JSON.stringify(x.details),'self_declared',visibility]);
+ return res.status(201).json({item:r.rows[0]});
 }

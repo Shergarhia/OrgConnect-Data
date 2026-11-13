@@ -21,7 +21,8 @@ export default async function(req,res){
   const cid=Number(b.community_id),role=await isAdmin(cid,uid),superAdmin=await isSuperAdmin(uid);
   if(!role&&!superAdmin)return res.status(403).json({error:'Institution administrator or OrgConnect Super Admin access required.'});
   const name=String(b.name||'').trim();if(name.length<3)return res.status(400).json({error:'Community name must contain at least 3 characters.'});
-  const r=await db.query('UPDATE communities SET name=$1,description=$2,website=$3,domain=$4,updated_at=now() WHERE id=$5 RETURNING id,name,description,website,domain',[name,String(b.description||'').slice(0,3000),String(b.website||'').slice(0,500),String(b.domain||'').slice(0,180),cid]);
+  const institutionType=String(b.institution_type||'college').trim().slice(0,80)||'college';
+  const r=await db.query('UPDATE communities SET name=$1,description=$2,website=$3,domain=$4,institution_type=$5,updated_at=now() WHERE id=$6 RETURNING id,name,description,website,domain,institution_type',[name,String(b.description||'').slice(0,3000),String(b.website||'').slice(0,500),String(b.domain||'').slice(0,180),institutionType,cid]);
   if(!r.rowCount)return res.status(404).json({error:'Community not found.'});return res.json({community:r.rows[0]});
  }
  if(action==='edit_group'){
@@ -29,7 +30,8 @@ export default async function(req,res){
   const role=await isAdmin(g.rows[0].community_id,uid),superAdmin=await isSuperAdmin(uid);
   if(!role&&!superAdmin)return res.status(403).json({error:'Institution administrator or OrgConnect Super Admin access required.'});
   const name=String(b.name||'').trim();if(!name)return res.status(400).json({error:'Group name is required.'});
-  const r=await db.query('UPDATE community_groups SET name=$1,description=$2,group_type=$3 WHERE id=$4 RETURNING *',[name.slice(0,100),String(b.description||'').slice(0,2000),String(b.group_type||'cohort'),gid]);
+  const groupType=String(b.group_type||'cohort').trim().slice(0,80)||'cohort';
+  const r=await db.query('UPDATE community_groups SET name=$1,description=$2,group_type=$3 WHERE id=$4 RETURNING *',[name.slice(0,100),String(b.description||'').slice(0,2000),groupType,gid]);
   return res.json({group:r.rows[0]});
  }
  if(action==='create_community'){
