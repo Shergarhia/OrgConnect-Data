@@ -10,7 +10,7 @@ async function api(path,opts={}) {
  return data;
 }
 function toast(message,error=false){const t=$('#toast');t.textContent=message;t.style.background=error?'#9f2f38':'#173f86';t.classList.remove('hidden');clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.classList.add('hidden'),3000)}
-function avatar(name,url,size='w-11 h-11'){return url?'<div class="avatar '+size+'"><img src="'+esc(url)+'" alt=""></div>':'<div class="avatar '+size+'">'+esc(initials(name))+'</div>'}
+function avatar(name,url,size='w-11 h-11'){const imageUrl=url&&!/linkedin\.com/i.test(url)?url:'';return imageUrl?'<div class="avatar '+size+'"><img src="'+esc(imageUrl)+'" alt=""></div>':'<div class="avatar '+size+'">'+esc(initials(name))+'</div>'}
 function setView(view){
  activeView=view;
  document.querySelectorAll('.view').forEach(x=>x.classList.add('hidden'));
@@ -31,8 +31,8 @@ function updateIdentity(){
  const p=profile||{},name=p.full_name||currentUser?.name||'OrgConnect Member';
  $('#userLabel').textContent=name;$('#signInBtn').classList.add('hidden');$('#signOutBtn').classList.remove('hidden');
  $('#sideName').textContent=name;$('#sideHeadline').textContent=p.headline||'Add your professional headline';
- $('#sideAvatar').innerHTML=p.avatar_url?'<img src="'+esc(p.avatar_url)+'" alt="">':esc(initials(name));
- $('#postAvatar').innerHTML=p.avatar_url?'<img src="'+esc(p.avatar_url)+'" alt="">':esc(initials(name));
+ $('#sideAvatar').innerHTML=p.avatar_url&&!/linkedin\.com/i.test(p.avatar_url)?'<img src="'+esc(p.avatar_url)+'" alt="">':esc(initials(name));
+ $('#postAvatar').innerHTML=p.avatar_url&&!/linkedin\.com/i.test(p.avatar_url)?'<img src="'+esc(p.avatar_url)+'" alt="">':esc(initials(name));
  const pct=profileProgress(p);$('#profileProgress').style.width=pct+'%';$('#progressText').textContent='Profile completeness · '+pct+'%';
 }
 function showOnboarding(){
