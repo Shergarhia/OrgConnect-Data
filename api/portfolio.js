@@ -5,11 +5,29 @@ const allowed=['publication','journal_paper','conference_paper','patent','book',
 function cleanDetails(value){const out={};if(!value||typeof value!=='object'||Array.isArray(value))return out;for(const [k,v] of Object.entries(value).slice(0,40)){const key=String(k).trim().slice(0,60);if(key)out[key]=String(v??'').trim().slice(0,2000)}return out}
 function cleanRow(row){const type=String(row.item_type||row.category||'').trim().toLowerCase().replace(/[ /-]+/g,'_');const title=String(row.title||'').trim();return {type,title,details:cleanDetails(row.details||row)}}
 function validateAchievement(x){
- const d=x.details||{},required={journal_paper:['publisher','author_position','total_authors','month','year','indexing'],conference_paper:['publisher','author_position','total_authors','month','year','indexing'],patent:['patent_type','patent_status','author_position','total_authors','month','year'],book:['publisher','author_position','total_authors','month','year'],book_chapter:['publisher','author_position','total_authors','month','year']};
+ const d=x.details||{},required={
+  journal_paper:['journal_name','publisher','author_position','total_authors','month','year','indexing'],
+  conference_paper:['conference_name','publisher','author_position','total_authors','month','year','indexing'],
+  patent:['patent_type','patent_status','author_position','total_authors','filing_date','publication_date'],
+  book:['publisher','author_position','total_authors','month','year'],
+  book_chapter:['book_title','publisher','author_position','total_authors','month','year'],
+  internship:['employer_name','role','start_date'],
+  project:['role','start_date','project_status'],
+  certification:['issuing_organization','issue_date'],
+  fdp:['organizer','start_date','duration','participation_role'],
+  workshop:['organizer','start_date','participation_role'],
+  award:['awarding_organization','recognition_date','recognition_level'],
+  consultancy:['client_organization','role','start_date'],
+  responsibility:['institution_name','start_date','description'],
+  conference:['event_name','organizer','event_date','participation_role'],
+  membership:['membership_grade','start_date','membership_status'],
+  achievement:['description']
+ };
  const missing=(required[x.type]||[]).filter(k=>!String(d[k]??'').trim());
  if(missing.length)return 'Missing required fields: '+missing.join(', ')+'.';
- if(required[x.type]){const pos=Number(d.author_position),total=Number(d.total_authors);if(!Number.isInteger(pos)||!Number.isInteger(total)||pos<1||total<1||pos>total)return 'Author position must be between 1 and total authors.'}
- if(['journal_paper','conference_paper','patent','book','book_chapter'].includes(x.type)){const year=Number(d.year);if(!Number.isInteger(year)||year<1900||year>2100)return 'Enter a valid publication year.'}
+ if(['journal_paper','conference_paper','book','book_chapter'].includes(x.type)){const pos=Number(d.author_position),total=Number(d.total_authors),year=Number(d.year);if(!Number.isInteger(pos)||!Number.isInteger(total)||pos<1||total<1||pos>total)return 'Author position must be between 1 and total authors.';if(!Number.isInteger(year)||year<1900||year>2100)return 'Enter a valid publication year.'}
+ if(x.type==='patent'){const pos=Number(d.author_position),total=Number(d.total_authors);if(!Number.isInteger(pos)||!Number.isInteger(total)||pos<1||total<1||pos>total)return 'Inventor position must be between 1 and total inventors.'}
+ if(d.start_date&&d.end_date&&d.end_date<d.start_date)return 'End date cannot be earlier than start date.';
  return null;
 }
 export default async function(req,res) {
