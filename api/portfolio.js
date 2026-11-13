@@ -1,6 +1,6 @@
 import { db } from 'hatchable';
 export const access = 'user';
-export const methods = ['GET','POST','DELETE'];
+export const methods = ['GET','POST','PUT','DELETE'];
 const allowed=['publication','journal_paper','conference_paper','patent','book','book_chapter','project','certification','fdp','workshop','award','consultancy','responsibility','conference','membership','internship','achievement'];
 function cleanDetails(value){const out={};if(!value||typeof value!=='object'||Array.isArray(value))return out;for(const [k,v] of Object.entries(value).slice(0,40)){const key=String(k).trim().slice(0,60);if(key)out[key]=String(v??'').trim().slice(0,2000)}return out}
 function cleanRow(row){const type=String(row.item_type||row.category||'').trim().toLowerCase().replace(/[ /-]+/g,'_');const title=String(row.title||'').trim();return {type,title,details:cleanDetails(row.details||row)}}
@@ -35,6 +35,15 @@ export default async function(req,res) {
  if(req.method==='GET') {
   const r=await db.query('SELECT id,item_type,title,details,verification_status,visibility,created_at FROM academic_items WHERE user_id=$1 ORDER BY created_at DESC',[uid]);
   return res.json({items:r.rows});
+ }
+ if(req.method==='PUT') {
+  const b=req.body||{},id=Number(b.id),x=cleanRow(b);
+  if(!Number.isInteger(id)||id<1)return res.status(400).json({error:'Invalid record.'});
+  if(!allowed.includes(x.type)||!x.title)return res.status(400).json({error:'Choose a valid category and enter a title.'});
+  const issue=validateAchievement(x);if(issue)return res.status(400).json({error:issue});
+  const visibility=['public','connections','private'].includes(b.visibility)?b.visibility:'public';
+  const r=await db.query('UPDATE academic_items SET item_type=$1,title=$2,details=$3::jsonb,visibility=$4 WHERE id=$5 AND user_id=$6 RETURNING id,item_type,title,details,verification_status,visibility,created_at',[x.type,x.title,JSON.stringify(x.details),visibility,id,uid]);
+  return r.rowCount?res.json({item:r.rows[0]}):res.status(404).json({error:'Record not found.'});
  }
  if(req.method==='DELETE') {
   const id=Number((req.body||{}).id);
