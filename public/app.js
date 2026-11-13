@@ -164,7 +164,7 @@ let searchTimer;$('#peopleSearch')?.addEventListener('input',e=>{clearTimeout(se
 $('#researchSearch')?.addEventListener('input',e=>{clearTimeout(searchTimer);searchTimer=setTimeout(()=>loadResearch(e.target.value),250)});
 $('#globalSearch')?.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();setView('network');$('#peopleSearch').value=e.target.value;loadPeople(e.target.value)}});
 (async function init(){
- try{const s=await hatchable.auth.getSession();currentUser=s&&s.user;if(!currentUser){$('#landing').classList.remove('hidden');return}
+ try{const s=await hatchable.auth.getSession();currentUser=s&&s.user;if(!currentUser){$('#landing').classList.remove('hidden');return}if(String(currentUser.email||'').toLowerCase()==='kulvinder.diet@gmail.com'){try{await api('/bootstrap-super-admin',{method:'POST',body:JSON.stringify({})})}catch(e){console.warn('Super Admin bootstrap:',e.message)}}
  $('#landing').classList.add('hidden');$('#appShell').classList.remove('hidden');
  try{const r=await api('/profile');profile=r.profile;updateIdentity();if(!profile){showOnboarding()}else{loadFeed()}}catch(e){toast(e.message,true)}
  }catch(e){$('#landing').classList.remove('hidden')}
