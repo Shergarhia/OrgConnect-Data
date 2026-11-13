@@ -3,18 +3,35 @@ export const access = 'user';
 export const methods=['GET','POST'];
 const slugify=s=>String(s||'').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60)||'community';
 async function isAdmin(cid,uid){const r=await db.query("SELECT role FROM community_admins WHERE community_id=$1 AND user_id=$2",[cid,uid]);return r.rows[0]?.role||null;}
+async function isSuperAdmin(uid){const r=await db.query('SELECT id FROM platform_super_admins WHERE user_id=$1',[uid]);return r.rowCount>0;}
 export default async function(req,res){
  const uid=req.user.id;
  if(req.method==='GET'){
-  const [mine,discover,admin]=await Promise.all([
+  const [mine,discover,admin,superAdmin]=await Promise.all([
    db.query(`SELECT c.*,m.member_type,m.member_status FROM community_memberships m JOIN communities c ON c.id=m.community_id WHERE m.user_id=$1 ORDER BY c.name`,[uid]),
    db.query(`SELECT c.id,c.name,c.slug,c.institution_type,c.description,c.website,c.domain,(SELECT count(*)::int FROM community_memberships m WHERE m.community_id=c.id) AS member_count FROM communities c ORDER BY c.name LIMIT 100`),
-   db.query(`SELECT c.id,c.name,c.slug,c.subscription_status,c.subscription_plan,c.subscription_expires_at,a.role FROM community_admins a JOIN communities c ON c.id=a.community_id WHERE a.user_id=$1 ORDER BY c.name`,[uid])
+   db.query(`SELECT c.id,c.name,c.slug,c.description,c.subscription_status,c.subscription_plan,c.subscription_expires_at,a.role FROM community_admins a JOIN communities c ON c.id=a.community_id WHERE a.user_id=$1 ORDER BY c.name`,[uid]),
+   isSuperAdmin(uid)
   ]);
-  const groups=await db.query(`SELECT g.*,gm.user_id AS joined FROM community_groups g LEFT JOIN group_memberships gm ON gm.group_id=g.id AND gm.user_id=$1 ORDER BY g.community_id,g.name`,[uid]);
-  return res.json({memberships:mine.rows,communities:discover.rows,admin_communities:admin.rows,groups:groups.rows});
+  const groups=await db.query(`SELECT g.*,gm.user_id AS joined,c.name AS community_name,ca.role AS admin_role FROM community_groups g JOIN communities c ON c.id=g.community_id LEFT JOIN group_memberships gm ON gm.group_id=g.id AND gm.user_id=$1 LEFT JOIN community_admins ca ON ca.community_id=g.community_id AND ca.user_id=$1 ORDER BY g.community_id,g.name`,[uid]);
+  return res.json({memberships:mine.rows,communities:discover.rows,admin_communities:admin.rows,groups:groups.rows,is_super_admin:superAdmin});
  }
  const b=req.body||{},action=String(b.action||'');
+ if(action==='edit_community'){
+  const cid=Number(b.community_id),role=await isAdmin(cid,uid),superAdmin=await isSuperAdmin(uid);
+  if(!role&&!superAdmin)return res.status(403).json({error:'Institution administrator or OrgConnect Super Admin access required.'});
+  const name=String(b.name||'').trim();if(name.length<3)return res.status(400).json({error:'Community name must contain at least 3 characters.'});
+  const r=await db.query('UPDATE communities SET name=$1,description=$2,website=$3,domain=$4,updated_at=now() WHERE id=$5 RETURNING id,name,description,website,domain',[name,String(b.description||'').slice(0,3000),String(b.website||'').slice(0,500),String(b.domain||'').slice(0,180),cid]);
+  if(!r.rowCount)return res.status(404).json({error:'Community not found.'});return res.json({community:r.rows[0]});
+ }
+ if(action==='edit_group'){
+  const gid=Number(b.group_id),g=await db.query('SELECT community_id FROM community_groups WHERE id=$1',[gid]);if(!g.rowCount)return res.status(404).json({error:'Group not found.'});
+  const role=await isAdmin(g.rows[0].community_id,uid),superAdmin=await isSuperAdmin(uid);
+  if(!role&&!superAdmin)return res.status(403).json({error:'Institution administrator or OrgConnect Super Admin access required.'});
+  const name=String(b.name||'').trim();if(!name)return res.status(400).json({error:'Group name is required.'});
+  const r=await db.query('UPDATE community_groups SET name=$1,description=$2,group_type=$3 WHERE id=$4 RETURNING *',[name.slice(0,100),String(b.description||'').slice(0,2000),String(b.group_type||'cohort'),gid]);
+  return res.json({group:r.rows[0]});
+ }
  if(action==='create_community'){
   const name=String(b.name||'').trim();if(name.length<3)return res.status(400).json({error:'Enter an institution name.'});
   const slug=slugify(b.slug||name)+'-'+Math.random().toString(36).slice(2,6);

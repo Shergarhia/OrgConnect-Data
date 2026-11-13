@@ -25,3 +25,7 @@ write = "own"
 [db.tables.opportunities]
 read = "public"
 write = "own"
+
+[db.tables.platform_super_admins]
+read = "own"
+write = "own"
