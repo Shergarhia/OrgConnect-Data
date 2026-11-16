@@ -2,6 +2,10 @@
 enabled = true
 providers = ["email", "google"]
 
+[ai]
+required = true
+description = "Used to customise CVs from uploaded resumes, profile details and academic achievements."
+
 [db.tables.profiles]
 read = "public"
 write = "own"
