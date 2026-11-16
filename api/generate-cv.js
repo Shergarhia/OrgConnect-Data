@@ -21,5 +21,5 @@ ${JSON.stringify(context)}`;
   if(out.finishReason==='length')return res.status(502).json({error:'The CV draft was too long for one response. Reduce the source document and try again.'});
   let parsed;try{const match=out.text.match(/\{[\s\S]*\}/);if(!match)throw new Error('No JSON object returned.');parsed=JSON.parse(match[0]);}catch(e){console.error('CV JSON parse failed:',e.message);return res.status(502).json({error:'The CV could not be structured. Please try again.'})}
   return res.json({cv:parsed,model:'AI-assisted',source_used:{uploaded_cv:true,profile:true,achievement_count:items.length}});
- }catch(e){console.error('CV generation failed:',e.message);return res.status(502).json({error:e.message||'AI CV generation is unavailable. Check the AI connection in Hatchable settings.'})}
+ }catch(e){console.error('CV generation failed:',e.message);const msg=String(e.message||'');const setup=/no (?:OpenAI|Anthropic|Google).*API key|setup_required|AI.*credit/i.test(msg);return res.status(502).json({error:setup?'AI CV generation is ready, but OrgConnect AI is not connected yet. The project owner must enable Builder + AI in Hatchable Console → Settings, or connect an OpenAI API key. Then retry CV generation.':'CV generation is temporarily unavailable. Please try again.'})}
 }
