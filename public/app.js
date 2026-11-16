@@ -197,7 +197,7 @@ $('#globalSearch')?.addEventListener('keydown',e=>{if(e.key==='Enter'){e.prevent
 (async function init(){
  try{const s=await hatchable.auth.getSession();currentUser=s&&s.user;if(!currentUser){$('#landing').classList.remove('hidden');return}if(String(currentUser.email||'').toLowerCase()==='kulvinder.diet@gmail.com'){try{await api('/bootstrap-super-admin',{method:'POST',body:JSON.stringify({})})}catch(e){console.warn('Super Admin bootstrap:',e.message)}}
  $('#landing').classList.add('hidden');$('#appShell').classList.remove('hidden');
- try{const r=await api('/profile');profile=r.profile;updateIdentity();if(!profile){showOnboarding()}else{loadFeed()}}catch(e){toast(e.message,true)}
+ try{const results=await Promise.all([api('/profile'),api('/portfolio')]);profile=results[0].profile;portfolio=results[1].items||[];updateIdentity();if(!profile){showOnboarding()}else{renderPortfolio();loadFeed()}}catch(e){toast('Unable to restore your saved profile data: '+e.message,true)}
  }catch(e){$('#landing').classList.remove('hidden')}
 })();
 
