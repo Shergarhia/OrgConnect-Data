@@ -172,10 +172,25 @@ async function loadPeople(q=''){
   document.querySelectorAll('[data-connect]').forEach(b=>b.onclick=async()=>{try{const z=await api('/people',{method:'POST',body:JSON.stringify({action:'connect',user_id:b.dataset.connect})});toast(z.status==='accepted'?'You are now connected.':'Connection request sent.');loadPeople($('#peopleSearch').value)}catch(e){toast(e.message,true)}});
  }catch(e){$('#peopleList').textContent=e.message}
 }
-async function loadResearch(q=''){
- try{const r=await api('/discover?q='+encodeURIComponent(q));$('#researchList').innerHTML=r.items.length?r.items.map(x=>'<article class="card p-4"><div class="flex justify-between gap-3"><span class="pill">'+esc(x.item_type)+'</span><span class="text-[11px] text-slate-400">'+esc(x.verification_status.replace('_',' '))+'</span></div><h3 class="font-bold mt-2">'+esc(x.title)+'</h3><p class="text-xs text-slate-500 mt-1">'+esc(x.author_name)+' · '+esc(x.institution||'')+'</p><p class="text-sm text-slate-600 mt-3">'+esc((x.details||{}).description||'')+'</p><div class="text-xs text-slate-400 mt-2">'+esc((x.details||{}).classification||'')+' '+esc((x.details||{}).year||'')+'</div></article>').join(''):'<div class="card p-6 text-sm text-slate-500">No public research records found. Portfolio records marked public appear here.</div>'}
- catch(e){$('#researchList').textContent=e.message}
+async function loadResearch(q=$('#researchSearch')?.value||''){
+ const category=$('#researchCategory')?.value||'all',scope=$('#researchScope')?.value||'global',community=$('#researchCommunity')?.value||'',country=$('#researchCountry')?.value||'';
+ const list=$('#researchList');list.innerHTML='<div class="card p-5 text-sm text-slate-500">Searching research records…</div>';
+ try{
+  const params=new URLSearchParams({q,category,scope});if(scope==='community'&&community)params.set('community_id',community);if(scope==='country'&&country.trim())params.set('country',country.trim());
+  const r=await api('/discover?'+params.toString());$('#researchCount').textContent=r.total+' matching public record'+(r.total===1?'':'s');
+  list.innerHTML=r.items.length?r.items.map(x=>{const d=x.details||{},link=d.publication_link||d.publication_url||d.link||'';const safeLink=/^https?:\/\//i.test(link)?link:'';return '<article class="card p-4"><div class="flex flex-wrap justify-between gap-2"><span class="pill">'+esc(x.item_type.replace(/_/g,' '))+'</span><span class="text-[11px] text-slate-400">'+esc((x.verification_status||'self_declared').replace(/_/g,' '))+'</span></div><h3 class="font-bold mt-2">'+esc(x.title)+'</h3><p class="text-xs text-slate-500 mt-1">'+esc(x.author_name)+' · '+esc(x.designation||'')+' · '+esc(x.institution||'')+' · '+esc(x.location||'')+'</p><p class="text-sm text-slate-600 mt-3">'+esc(d.description||d.abstract||d.role||d.employer_name||'')+'</p><div class="text-xs text-slate-400 mt-2">'+esc(d.publisher||d.employer_name||d.issuer||d.organization||'')+' '+esc(d.indexing||d.classification||'')+' '+esc(d.month||'')+' '+esc(d.year||d.publication_year||'')+'</div>'+(safeLink?'<a class="text-sm text-blue-700 underline inline-block mt-3" href="'+esc(safeLink)+'" target="_blank" rel="noopener noreferrer">View publication / project ↗</a>':'')+'</article>'}).join(''):'<div class="card p-6 text-sm text-slate-500">No matching public records found. Try another category, keyword, community or country.</div>';
+ }catch(e){list.innerHTML='<div class="card p-5 text-sm text-red-600">'+esc(e.message)+'</div>';$('#researchCount').textContent=''}
 }
+async function initResearchFilters(){
+ try{const r=await api('/communities');const all=r.communities||[];$('#researchCommunity').innerHTML='<option value="">Select an institution community</option>'+all.map(c=>'<option value="'+c.id+'">'+esc(c.name)+'</option>').join('');}
+ catch(e){$('#researchCommunity').innerHTML='<option value="">Unable to load communities</option>'}
+}
+function updateResearchScope(){const scope=$('#researchScope').value;$('#researchCommunityWrap').classList.toggle('hidden',scope!=='community');$('#researchCountryWrap').classList.toggle('hidden',scope!=='country')}
+$('#researchScope')?.addEventListener('change',()=>{updateResearchScope();});
+$('#researchCategory')?.addEventListener('change',()=>loadResearch());
+$('#researchCommunity')?.addEventListener('change',()=>{if($('#researchScope').value==='community'&&$('#researchCommunity').value)loadResearch()});
+$('#researchCountry')?.addEventListener('keydown',e=>{if(e.key==='Enter')loadResearch()});
+$('#researchApply')?.addEventListener('click',()=>loadResearch());
 async function loadOpportunities(){
  try{const r=await api('/opportunities');$('#opportunitiesList').innerHTML=r.opportunities.length?r.opportunities.map(o=>'<article class="card p-5"><div class="flex flex-wrap justify-between gap-2"><span class="pill">'+esc(o.category)+'</span><span class="text-xs text-slate-400">'+(o.deadline?'Deadline: '+esc(o.deadline):'Open listing')+'</span></div><h3 class="font-extrabold text-lg mt-2">'+esc(o.title)+'</h3><p class="text-sm text-slate-500">'+esc(o.organization)+' · '+esc(o.location||'Location not specified')+'</p><p class="text-sm text-slate-600 leading-6 mt-3">'+esc(o.description||'')+'</p><div class="flex items-center justify-between mt-4"><span class="text-xs text-slate-400">Posted by '+esc(o.author_name)+'</span>'+(o.application_url?'<a class="btn btn-light text-sm" href="'+esc(o.application_url)+'" target="_blank" rel="noopener">View opportunity ↗</a>':'')+'</div></article>').join(''):'<div class="card p-6 text-sm text-slate-500">No opportunities have been posted yet.</div>'}
  catch(e){$('#opportunitiesList').textContent=e.message}
@@ -196,7 +211,7 @@ $('#researchSearch')?.addEventListener('input',e=>{clearTimeout(searchTimer);sea
 $('#globalSearch')?.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();setView('network');$('#peopleSearch').value=e.target.value;loadPeople(e.target.value)}});
 (async function init(){
  try{const s=await hatchable.auth.getSession();currentUser=s&&s.user;if(!currentUser){$('#landing').classList.remove('hidden');return}if(String(currentUser.email||'').toLowerCase()==='kulvinder.diet@gmail.com'){try{await api('/bootstrap-super-admin',{method:'POST',body:JSON.stringify({})})}catch(e){console.warn('Super Admin bootstrap:',e.message)}}
- $('#landing').classList.add('hidden');$('#appShell').classList.remove('hidden');
+ $('#landing').classList.add('hidden');$('#appShell').classList.remove('hidden');await initResearchFilters();updateResearchScope();
  try{const results=await Promise.all([api('/profile'),api('/portfolio')]);profile=results[0].profile;portfolio=results[1].items||[];updateIdentity();if(!profile){showOnboarding()}else{renderPortfolio();loadFeed()}}catch(e){toast('Unable to restore your saved profile data: '+e.message,true)}
  }catch(e){$('#landing').classList.remove('hidden')}
 })();
