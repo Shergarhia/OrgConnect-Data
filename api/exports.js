@@ -1,4 +1,4 @@
-import { db } from 'hatchable';
+import { db } from '../lib/platform.js';
 export const access = 'user';
 export const methods=['GET'];
 function csv(v){const s=String(v??'');return '"'+s.replace(/"/g,'""')+'"';}
