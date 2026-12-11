@@ -74,10 +74,10 @@ app.all('/api/:endpoint', multipart.any(), async (req, res) => {
 });
 
 app.use(express.static(publicDir, { extensions: ['html'] }));
-app.get('/login', (_req, res) => res.sendFile(path.join(publicDir, 'login.html')));
-app.get('*', (req, res) => {
+app.use((req, res) => {
   if (req.path.startsWith('/api/')) return res.status(404).json({ error: 'API endpoint not found.' });
-  res.sendFile(path.join(publicDir, 'index.html'));
+  if (req.path === '/login') return res.sendFile(path.join(publicDir, 'login.html'));
+  return res.sendFile(path.join(publicDir, 'index.html'));
 });
 
 app.listen(port, '0.0.0.0', () => {
