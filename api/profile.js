@@ -1,5 +1,5 @@
-import { db } from '../lib/platform.js';
-import { auth } from '../lib/platform.js';
+import { db, storage } from '../lib/platform.js';
+import { auth } from 'hatchable';
 export const access = 'user';
 export const methods = ['GET','POST'];
 export default async function (req,res) {
@@ -9,7 +9,7 @@ export default async function (req,res) {
     if (!result.rows.length) return res.json({ profile: null, user: { name: user.name || '', email: user.email || '', image: user.image || '' } });
     const p = result.rows[0];
     const photo = await db.query("SELECT storage_key FROM uploads WHERE user_id=$1 AND document_type='profile_photo' ORDER BY created_at DESC,id DESC LIMIT 1",[user.id]);
-    if(photo.rows.length){try{p.avatar_url='/api/profile-photo?user_id='+encodeURIComponent(user.id)}catch(e){console.error('Profile photo URL refresh failed:',e.message)}}
+    if(photo.rows.length){try{p.avatar_url=await storage.url(photo.rows[0].storage_key)}catch(e){console.error('Profile photo URL refresh failed:',e.message)}}
     const counts = await db.query("SELECT item_type, count(*)::int AS total FROM academic_items WHERE user_id = $1 GROUP BY item_type",[user.id]);
     return res.json({ profile:p, user:{name:user.name || '',email:user.email || '',image:user.image || ''}, counts:counts.rows });
   }
@@ -40,5 +40,6 @@ export default async function (req,res) {
     website=EXCLUDED.website,linkedin_url=EXCLUDED.linkedin_url,skills=EXCLUDED.skills,
     research_interests=EXCLUDED.research_interests,profile_visibility=EXCLUDED.profile_visibility,updated_at=now()
     RETURNING *`,vals);
+  if(photo.rows.length){try{q.rows[0].avatar_url=await storage.url(photo.rows[0].storage_key)}catch(e){console.error('Profile photo URL signing failed:',e.message)}}
   return res.json({profile:q.rows[0]});
 }
