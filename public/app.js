@@ -6,7 +6,10 @@ const initials=s=>String(s||'OC').trim().split(/\s+/).slice(0,2).map(x=>x[0]||''
 document.addEventListener('click',e=>{const link=e.target.closest('[data-view]');if(!link)return;e.preventDefault();try{setView(link.dataset.view)}catch(err){console.error('Page navigation failed:',err);const t=document.querySelector('#toast');if(t){t.textContent='This page could not be opened. Please try again.';t.classList.remove('hidden')}}});
 let currentUser=null, profile=null, portfolio=[], activeView='feed', feedCache=[];
 async function api(path,opts={}) {
- const r=await fetch(API+path,{credentials:'same-origin',headers:{'Content-Type':'application/json',...(opts.headers||{})},...opts});
+ const session=await window.hatchable.auth.getSession();
+ const headers={...(opts.body instanceof FormData?{}:{'Content-Type':'application/json'}),...(opts.headers||{})};
+ if(session?.access_token)headers.Authorization='Bearer '+session.access_token;
+ const r=await fetch(API+path,{...opts,credentials:'same-origin',headers});
  const data=await r.json().catch(()=>({}));
  if(!r.ok) throw new Error(data.error||'Request failed ('+r.status+')');
  return data;
