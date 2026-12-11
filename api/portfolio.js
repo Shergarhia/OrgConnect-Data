@@ -1,4 +1,4 @@
-import { db } from 'hatchable';
+import { db } from '../lib/platform.js';
 export const access = 'user';
 export const methods = ['GET','POST','PUT','DELETE'];
 const allowed=['publication','journal_paper','conference_paper','patent','book','book_chapter','project','certification','fdp','workshop','award','consultancy','responsibility','conference','membership','internship','achievement'];
