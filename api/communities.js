@@ -1,4 +1,4 @@
-import { db } from 'hatchable';
+import { db } from '../lib/platform.js';
 export const access = 'user';
 export const methods=['GET','POST'];
 const slugify=s=>String(s||'').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60)||'community';
