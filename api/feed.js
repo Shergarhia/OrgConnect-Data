@@ -1,4 +1,4 @@
-import { db } from '../lib/platform.js';
+import { db, storage } from '../lib/platform.js';
 export const access = 'user';
 export const methods = ['GET','POST'];
 const deadlineCategories=['Internships','Job Opportunities','Conferences','Seminars','FDPs and Workshops','Events'];
@@ -46,7 +46,16 @@ export default async function(req,res) {
     OR (p.audience='connections' AND EXISTS(SELECT 1 FROM connections c WHERE c.status='accepted' AND ((c.requester_id=p.user_id AND c.recipient_id=$1) OR (c.requester_id=$1 AND c.recipient_id=p.user_id))))
     OR (p.audience='community' AND EXISTS(SELECT 1 FROM community_memberships m WHERE m.community_id=p.community_id AND m.user_id=$1 AND m.member_status='active'))
    ORDER BY p.created_at DESC,p.id DESC LIMIT 40`,[uid]);
-  for(const post of r.rows){if(post.original_id){const original=await db.query('SELECT * FROM posts WHERE id=$1',[post.original_id]);if(!original.rowCount||!(await canSeePost(original.rows[0],uid)))post.original_body=null;}}
+  const photoUsers=[...new Set(r.rows.map(post=>post.user_id))];
+  const photoUrls=new Map();
+  for(const authorId of photoUsers){
+   const photo=await db.query("SELECT storage_key FROM uploads WHERE user_id=$1 AND document_type='profile_photo' ORDER BY created_at DESC,id DESC LIMIT 1",[authorId]);
+   if(photo.rowCount){try{photoUrls.set(authorId,await storage.url(photo.rows[0].storage_key))}catch(e){console.warn('Feed profile photo URL signing failed:',e.message)}}
+  }
+  for(const post of r.rows){
+   if(photoUrls.has(post.user_id))post.avatar_url=photoUrls.get(post.user_id);
+   if(post.original_id){const original=await db.query('SELECT * FROM posts WHERE id=$1',[post.original_id]);if(!original.rowCount||!(await canSeePost(original.rows[0],uid)))post.original_body=null;}
+  }
   return res.json({posts:r.rows});
  }
  const b=req.body||{};
