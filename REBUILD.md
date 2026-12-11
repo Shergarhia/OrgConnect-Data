@@ -32,7 +32,8 @@ Set these in Replit Secrets. Never put service-role or database credentials in b
 2. Run `supabase/migrations/20261211000000_orgconnect_schema.sql` once in the Supabase SQL Editor or via Supabase migrations.
 3. Copy the project URL, anon/publishable key, service-role key, and PostgreSQL connection string into Replit Secrets.
 4. In Supabase Authentication → URL Configuration, add the Replit deployment URL and `https://orgconnect.org/login` (once the custom domain is ready) to the allowed redirect URLs.
-5. Enable Email OTP. Configure Google OAuth in Supabase Authentication → Providers → Google, and add the Supabase callback URL to the Google Cloud OAuth client.
+5. Enable Email OTP and set the email template to include the one-time token (`{{ .Token }}`), because the current login screen verifies a 6-digit code.
+6. Configure Google OAuth in Supabase Authentication → Providers → Google, and add the Supabase callback URL (`https://<project-ref>.supabase.co/auth/v1/callback`) to the Google Cloud OAuth client.
 6. Confirm the private Storage bucket `orgconnect-uploads` exists. The migration creates it if the Storage schema is available.
 
 ## Run
