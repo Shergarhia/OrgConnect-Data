@@ -1,19 +1,23 @@
 # OrgConnect
 
-[![Deploy to Hatchable](https://hatchable.com/deploy-button.svg)](https://hatchable.com/deploy?repo=https://github.com/Shergarhia/OrgConnect-Data)
+OrgConnect is an academia-first professional networking platform connecting students, faculty, researchers, institutions, and industry professionals through academic portfolios, professional profiles, posts, connections, and opportunities.
 
-Academia-first professional networking platform connecting students, faculty, researchers, institutions, and industry professionals through academic portfolios, professional profiles, posts, connections, and opportunities.
+## Current rebuild
 
-This folder is a complete Hatchable project. Everything the app needs is in these files: pages, API routes, database migrations, seed data, and the hatchable.toml manifest that declares the services and keys it uses.
+The latest available Hatchable v31 source has been recovered to the `migration/hatchable-v31-recovery` branch. This branch also contains the initial Replit + Supabase runtime migration.
 
-## Run your own copy
+- Runtime: Node.js + Express
+- Authentication: Supabase Auth (email OTP and Google OAuth)
+- Database: Supabase Postgres
+- File storage: Supabase Storage
+- AI-assisted CV generation: optional OpenAI API integration
 
-1. Go to https://hatchable.com/deploy
-2. Bring this folder as a .zip, or point the importer at a Git repository that contains it
-3. Your copy gets its own database, its own URL, and connects to your own keys
+See [REBUILD.md](REBUILD.md) for setup, Replit Secrets, Supabase configuration, and current migration limitations.
 
-## About Hatchable
+## Branch safety
 
-Hatchable is where AI-built apps go live. Connect the AI you already use and it can build, deploy, and run apps like this one for you.
+The original `main` branch has not been overwritten. The migration branch is intentionally separate while the new runtime, data import, permissions, and workflows are validated.
 
-Built on Hatchable. https://hatchable.com
+## Legacy source
+
+The original Hatchable manifest and SQL migration files remain in the repository for traceability. Do not deploy this branch back to Hatchable as a production replacement.
