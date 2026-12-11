@@ -1,4 +1,4 @@
-import {db} from 'hatchable';
+import {db} from '../lib/platform.js';
 export const access='user';
 export const methods=['GET'];
 const categories={all:null,research_papers:['journal_paper','conference_paper','publication'],patents:['patent'],books:['book'],book_chapters:['book_chapter'],projects:['project'],internships:['internship'],certifications:['certification'],awards:['award'],other:['fdp','workshop','consultancy','responsibility','conference','membership','achievement']};
