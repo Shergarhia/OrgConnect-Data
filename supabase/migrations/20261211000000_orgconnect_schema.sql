@@ -331,3 +331,6 @@ VALUES (
   ARRAY['application/pdf','image/jpeg','image/png','image/webp','application/msword','application/vnd.openxmlformats-officedocument.wordprocessingml.document']
 )
 ON CONFLICT (id) DO UPDATE SET public=false,file_size_limit=10485760;
+
+-- The Auth synchronization trigger is internal; prevent direct invocation through exposed roles.
+REVOKE ALL ON FUNCTION public.sync_orgconnect_auth_user() FROM PUBLIC, anon, authenticated;
