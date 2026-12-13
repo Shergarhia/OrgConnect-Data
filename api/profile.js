@@ -1,5 +1,4 @@
 import { db, storage } from '../lib/platform.js';
-import { auth } from 'hatchable';
 export const access = 'user';
 export const methods = ['GET','POST'];
 export default async function (req,res) {
